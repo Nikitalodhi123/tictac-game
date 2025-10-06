@@ -1,0 +1,494 @@
+
+        
+       
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+              <meta charset="UTF-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1.0">
+              <title>Tic Tac Toe (0 - X)</title>
+              <style>
+                  :root {
+                      --primary: #6c5ce7;
+                      --secondary: #00cec9;
+                      --dark: #2d3436;
+                      --light: #dfe6e9;
+                      --highlight: #fdcb6e;
+                      --win: #00b894;
+                      --draw: #636e72;
+                  }
+          
+                  * {
+                      margin: 0;
+                      padding: 0;
+                      box-sizing: border-box;
+                      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                  }
+          
+                  body {
+                      background-color: #0f0f1a;
+                      color: var(--light);
+                      min-height: 100vh;
+                      position: relative;
+                      overflow: hidden;
+                  }
+          
+                  .stars {
+                      position: absolute;
+                      top: 0;
+                      left: 0;
+                      width: 100%;
+                      height: 100%;
+                      z-index: -1;
+                      overflow: hidden;
+                  }
+          
+                  .star {
+                      position: absolute;
+                      background-color: rgba(255, 255, 255, 0.8);
+                      border-radius: 50%;
+                      animation: twinkle var(--duration, 5s) infinite ease-in-out;
+                  }
+          
+                  @keyframes twinkle {
+                      0%, 100% { opacity: 0.2; transform: scale(0.5); }
+                      50% { opacity: 1; transform: scale(1); }
+                  }
+          
+                  .container {
+                      max-width: 600px;
+                      margin: 0 auto;
+                      padding: 2rem;
+                      text-align: center;
+                  }
+          
+                  h1 {
+                      font-size: 2.5rem;
+                      margin-bottom: 1rem;
+                      background: linear-gradient(90deg, var(--primary), var(--secondary));
+                      -webkit-background-clip: text;
+                      background-clip: text;
+                      color: transparent;
+                      text-shadow: 0 0 10px rgba(108, 92, 231, 0.3);
+                  }
+          
+                  .game-info {
+                      display: flex;
+                      justify-content: space-between;
+                      align-items: center;
+                      margin-bottom: 2rem;
+                      background: rgba(255, 255, 255, 0.05);
+                      padding: 1rem;
+                      border-radius: 10px;
+                      position: relative;
+                      overflow: hidden;
+                  }
+          
+                  .game-info::before {
+                      content: '';
+                      position: absolute;
+                      top: 0;
+                      left: 0;
+                      width: 5px;
+                      height: 100%;
+                      background: linear-gradient(to bottom, var(--primary), var(--secondary));
+                  }
+          
+                  .score {
+                      display: flex;
+                      gap: 1.5rem;
+                  }
+          
+                  .score div {
+                      display: flex;
+                      flex-direction: column;
+                      align-items: center;
+                  }
+          
+                  .score span {
+                      font-size: 0.8rem;
+                      opacity: 0.8;
+                  }
+          
+                  .score p {
+                      font-size: 1.5rem;
+                      font-weight: bold;
+                      margin-top: 0.3rem;
+                  }
+          
+                  .player-x p {
+                      color: var(--primary);
+                  }
+          
+                  .player-o p {
+                      color: var(--secondary);
+                  }
+          
+                  .status {
+                      font-size: 1.2rem;
+                      background: rgba(255, 255, 255, 0.1);
+                      padding: 0.5rem 1rem;
+                      border-radius: 20px;
+                      color: var(--highlight);
+                  }
+          
+                  .board {
+                      display: grid;
+                      grid-template-columns: repeat(3, 1fr);
+                      gap: 10px;
+                      margin-bottom: 2rem;
+                  }
+          
+                  .cell {
+                      aspect-ratio: 1;
+                      background: rgba(255, 255, 255, 0.05);
+                      border-radius: 10px;
+                      display: flex;
+                      justify-content: center;
+                      align-items: center;
+                      cursor: pointer;
+                      position: relative;
+                      overflow: hidden;
+                      transition: all 0.3s ease;
+                  }
+          
+                  .cell:hover {
+                      background: rgba(255, 255, 255, 0.1);
+                      transform: translateY(-3px);
+                  }
+          
+                  .cell.x::before,
+                  .cell.x::after,
+                  .cell.o::before {
+                      position: absolute;
+                      content: '';
+                      width: 70%;
+                      height: 8px;
+                      background-color: var(--primary);
+                      border-radius: 4px;
+                  }
+          
+                  .cell.x::before {
+                      transform: rotate(45deg);
+                  }
+          
+                  .cell.x::after {
+                      transform: rotate(-45deg);
+                  }
+          
+                  .cell.o::before {
+                      height: 70%;
+                      width: 70%;
+                      background: transparent;
+                      border: 8px solid var(--secondary);
+                      border-radius: 50%;
+                  }
+          
+                  .cell.win {
+                      background: rgba(0, 184, 148, 0.2);
+                      box-shadow: 0 0 15px rgba(0, 184, 148, 0.5);
+                  }
+          
+                  .draw .cell {
+                      background: rgba(99, 110, 114, 0.3);
+                  }
+          
+                  .restart {
+                      display: flex;
+                      align-items: center;
+                      gap: 0.5rem;
+                  }
+                  
+                  .restart .icon {
+                      transition: transform 0.3s ease;
+                      display: inline-block;
+                  }
+                  
+                  .restart:hover .icon {
+                      transform: rotate(180deg);
+                  }
+                      background: linear-gradient(90deg, var(--primary), var(--secondary));
+                      color: white;
+                      border: none;
+                      padding: 0.8rem 2rem;
+                      font-size: 1rem;
+                      border-radius: 50px;
+                      cursor: pointer;
+                      transition: all 0.3s ease;
+                      font-weight: bold;
+                      box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
+                  }
+          
+                  .restart:hover {
+                      transform: translateY(-2px);
+                      box-shadow: 0 6px 20px rgba(108, 92, 231, 0.4);
+                  }
+          
+                  .footer {
+                      margin-top: 3rem;
+                      opacity: 0.7;
+                      font-size: 0.9rem;
+                  }
+          
+                  @media (max-width: 600px) {
+                      .container {
+                          padding: 1rem;
+                      }
+                      
+                      h1 {
+                          font-size: 2rem;
+                      }
+                      
+                      .game-info {
+                          flex-direction: column;
+                          gap: 1rem;
+                      }
+                  }
+          
+                  /* Animations */
+                  @keyframes popIn {
+                      0% { transform: scale(0); }
+                      80% { transform: scale(1.1); }
+                      100% { transform: scale(1); }
+                  }
+          
+                  @keyframes slideIn {
+                      from { transform: translateY(30px); opacity: 0; }
+                      to { transform: translateY(0); opacity: 1; }
+                  }
+          
+                  .pop-in {
+                      animation: popIn 0.3s ease-out forwards;
+                  }
+          
+                  .slide-in {
+                      animation: slideIn 0.5s ease-out forwards;
+                  }
+              </style>
+          </head>
+          <body>
+              <div class="stars" id="stars"></div>
+              
+              <div class="container">
+                  <h1 class="slide-in">Tic Tac Toe</h1>
+                  
+                  <div class="game-info slide-in" style="animation-delay: 0.1s">
+                      <div class="score">
+                          <div class="player-x">
+                              <span>Player X</span>
+                              <p id="score-x">0</p>
+                          </div>
+                          <div class="player-o">
+                              <span>Player O</span>
+                              <p id="score-o">0</p>
+                          </div>
+                      </div>
+                      
+                      <div class="status" id="status">
+                          X's turn
+                      </div>
+                  </div>
+                  
+                  <div class="board" id="board">
+                      <!-- Cells will be generated by JavaScript -->
+                  </div>
+                  
+                  <button class="restart slide-in" style="animation-delay: 0.2s" id="restart">
+                      <span class="icon">↻</span> New Game
+                  </button>
+                  
+                  <p class="footer slide-in" style="animation-delay: 0.3s">
+                      Classic 0 and X game built with HTML, CSS & JavaScript
+                  </p>
+              </div>
+          
+              <audio id="placeSound" src="https://assets.mixkit.co/active_storage/sfx/2059/2059-preview.mp3"></audio>
+              <audio id="winSound" src="https://assets.mixkit.co/active_storage/sfx/2125/2125-preview.mp3"></audio>
+              <audio id="drawSound" src="https://assets.mixkit.co/active_storage/sfx/2060/2060-preview.mp3"></audio>
+          
+              <script>
+                  document.addEventListener('DOMContentLoaded', () => {
+                      // Game state
+                      let board = ['', '', '', '', '', '', '', '', ''];
+                      let currentPlayer = 'x';
+                      let gameActive = true;
+                      let scores = { x: 0, o: 0 };
+                      
+                      // DOM elements
+                      const boardElement = document.getElementById('board');
+                      const statusElement = document.getElementById('status');
+                      const scoreXElement = document.getElementById('score-x');
+                      const scoreOElement = document.getElementById('score-o');
+                      const restartButton = document.getElementById('restart');
+                      const placeSound = document.getElementById('placeSound');
+                      const winSound = document.getElementById('winSound');
+                      const drawSound = document.getElementById('drawSound');
+                      
+                      // Create stars for background
+                      createStars();
+                      
+                      // Create board cells
+                      createBoard();
+                      
+                      // Event listeners
+                      restartButton.addEventListener('click', restartGame);
+                      restartButton.addEventListener('mouseover', () => {
+                          restartButton.style.transform = 'rotate(5deg)';
+                      });
+                      restartButton.addEventListener('mouseout', () => {
+                          restartButton.style.transform = 'rotate(0)';
+                      });
+                      
+                      function createStars() {
+                          const starsContainer = document.getElementById('stars');
+                          const starCount = 100;
+                          
+                          for (let i = 0; i < starCount; i++) {
+                              const star = document.createElement('div');
+                              star.classList.add('star');
+                              
+                              // Random size between 1 and 3px
+                              const size = Math.random() * 2 + 1;
+                              star.style.width = `${size}px`;
+                              star.style.height = `${size}px`;
+                              
+                              // Random position
+                              star.style.left = `${Math.random() * 100}%`;
+                              star.style.top = `${Math.random() * 100}%`;
+                              
+                              // Random animation duration and delay
+                              const duration = Math.random() * 5 + 3;
+                              star.style.setProperty('--duration', `${duration}s`);
+                              star.style.animationDelay = `${Math.random() * 10}s`;
+                              
+                              starsContainer.appendChild(star);
+                          }
+                      }
+                      
+                      function createBoard() {
+                          boardElement.innerHTML = '';
+                          
+                          for (let i = 0; i < 9; i++) {
+                              const cell = document.createElement('div');
+                              cell.classList.add('cell');
+                              cell.dataset.index = i;
+                              
+                              cell.addEventListener('click', () => handleCellClick(i));
+                              
+                              boardElement.appendChild(cell);
+                          }
+                      }
+                      
+                      function handleCellClick(index) {
+                          if (!gameActive || board[index] !== '') return;
+                          
+                          // Update board state
+                          board[index] = currentPlayer;
+                          
+                          // Update UI
+                          const cell = boardElement.children[index];
+                          cell.classList.add(currentPlayer, 'pop-in');
+                          
+                          // Play sound
+                          placeSound.currentTime = 0;
+                          placeSound.play();
+                          
+                          // Check for win or draw
+                          if (checkWin()) {
+                              handleWin();
+                              return;
+                          }
+                          
+                          if (checkDraw()) {
+                              handleDraw();
+                              return;
+                          }
+                          
+                          // Switch player
+                          switchPlayer();
+                      }
+                      
+                      function checkWin() {
+                          const winPatterns = [
+                              [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
+                              [0, 3, 6], [1, 4, 7], [2, 5, 8], // columns
+                              [0, 4, 8], [2, 4, 6]             // diagonals
+                          ];
+                          
+                          return winPatterns.some(pattern => {
+                              const [a, b, c] = pattern;
+                              if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                                  // Highlight winning cells
+                                  pattern.forEach(index => {
+                                      boardElement.children[index].classList.add('win');
+                                  });
+                                  return true;
+                              }
+                              return false;
+                          });
+                      }
+                      
+                      function checkDraw() {
+                          return board.every(cell => cell !== '');
+                      }
+                      
+                      function handleWin() {
+                          gameActive = false;
+                          scores[currentPlayer]++;
+                          updateScore();
+                          
+                          statusElement.textContent = `${currentPlayer.toUpperCase()} wins!`;
+                          winSound.play();
+                          
+                          // Update score display
+                          scoreXElement.textContent = scores.x;
+                          scoreOElement.textContent = scores.o;
+                      }
+                      
+                      function handleDraw() {
+                          gameActive = false;
+                          boardElement.classList.add('draw');
+                          
+                          statusElement.textContent = "It's a draw!";
+                          drawSound.play();
+                      }
+                      
+                      function switchPlayer() {
+                          currentPlayer = currentPlayer === 'x' ? 'o' : 'x';
+                          statusElement.textContent = `${currentPlayer.toUpperCase()}'s turn`;
+                      }
+                      
+                      function updateScore() {
+                          scoreXElement.textContent = scores.x;
+                          scoreOElement.textContent = scores.o;
+                      }
+                      
+                      function restartGame() {
+                          // Add spinning animation to button
+                          restartButton.querySelector('.icon').style.transform = 'rotate(360deg)';
+                          // Reset game state
+                          board = ['', '', '', '', '', '', '', '', ''];
+                          currentPlayer = 'x';
+                          gameActive = true;
+                          
+                          // Reset UI
+                          statusElement.textContent = "X's turn";
+                          boardElement.classList.remove('draw');
+                          
+                          // Clear all cell classes
+                          const cells = document.querySelectorAll('.cell');
+                          cells.forEach(cell => {
+                              cell.className = 'cell';
+                          });
+                          
+                          // Play sound for restart
+                          placeSound.currentTime = 0;
+                          placeSound.play();
+                      }
+                  });
+              </script>
+          </body>
+          </html>
+          
+          
+             
